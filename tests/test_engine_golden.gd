@@ -100,17 +100,17 @@ func test_phase_starts_with_idle() -> void:
 ## (canonical encodings, little-endian int32, SHA-256) and not on the
 ## Godot build. These values were computed by an independent Python model of
 ## the spec. A mismatch here while the segment tests pass points at an
-## encoding difference (record layout, field order or byte order).
+## encoding difference.
 func test_g1_hashes_match_independent_reference() -> void:
 	var ts := U.load_set(U.G1_PATH)
 	check_eq(ts.hash_hex(), "445d3a34377b245dfa3073a541c049d1a27b7145bc13b93a9810fff3529e2580", "task_set_hash")
 	check_eq(TraceGenerator.generate(ts).hash_hex(),
 			"9bc1e0636da0ca9d746212fb9231ad5e7aeee7678bfd7488dcc0264713faecd9", "trace_hash")
 	var expected_logs := {
-		SimConst.POLICY_RM: "5e35cbf1f290e80c0cf2ee995eef6899a8c1befb05165c985ab8461aa444c92b",
-		SimConst.POLICY_EDF: "4137a09c0a3c94c65d43b1d74ffe399021f9efbe54f66615ab65ea3d7bc63f05",
-		SimConst.POLICY_FIFO: "1fb743fdba4a80cd224db9e968a2af5db288562281f80ef40a68e12547247cf1",
-		SimConst.POLICY_LLF: "1bd58d56ac71c63161170623833925f58c6329355302d047091544535715da41",
+		SimConst.POLICY_RM: "f5a8115ce6cc9eaee621bb9f775061dda1acdaf85186ba6a215bf58ba85d46c0",
+		SimConst.POLICY_EDF: "33382f575f00d3d9ee73814421adc6ad14e0fe5703624d8677de1f50ceab0de7",
+		SimConst.POLICY_FIFO: "794b28d5b2602b315a452dcd7886116904628b9ca02036c144dcd86507fe7f98",
+		SimConst.POLICY_LLF: "eed6ddd4264060cb730100ff6580b008a687f27cd7a5ff3a81be0e7157ced04e",
 	}
 	for policy: int in expected_logs.keys():
 		check_eq(U.run(ts, policy).event_log.hash_hex(), expected_logs[policy],

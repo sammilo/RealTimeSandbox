@@ -80,7 +80,8 @@ const INVALID_CASES := [
 	["auto horizon with sporadic", ["config", "horizon"], "auto", "needs all-periodic"],
 	["horizon 0", ["config", "horizon"], 0, "config.horizon: 0 is outside"],
 	["horizon over max_horizon", ["config", "max_horizon"], 10, "exceeds max_horizon"],
-	["two cores", ["config", "cores"], 2, "multi-core is reserved"],
+	["zero cores", ["config", "cores"], 0, "config.cores: 0 is outside"],
+	["too many cores", ["config", "cores"], 17, "config.cores: 17 is outside"],
 	["negative context-switch cost", ["config", "ctx_switch_cost"], -1, "config.ctx_switch_cost: -1 is outside"],
 	["fractional context-switch cost", ["config", "ctx_switch_cost"], 0.5, "must be an integer"],
 	["negative seed", ["seed"], -1, "root.seed: -1 is outside"],
@@ -179,8 +180,8 @@ func test_with_overrides() -> void:
 		check(res.task_set.hash_hex() != ts.hash_hex(), "a different config is a different run descriptor")
 		check_eq(ts.config.sticky_ties, true, "original task set unchanged")
 
-## ctx_switch_cost defaults to 0 and accepts any non-negative integer. 
-## It's part of the run descriptor, so it changes task_set_hash.
+## ctx_switch_cost defaults to 0 and accepts any non-negative integer. It is
+## part of the run descriptor, so it changes task_set_hash.
 func test_context_switch_cost() -> void:
 	var ts := U.load_set(U.G1_PATH)
 	check_eq(ts.config.ctx_switch_cost, 0, "default kappa")
@@ -190,6 +191,18 @@ func test_context_switch_cost() -> void:
 		check_eq(res.task_set.config.ctx_switch_cost, 2, "kappa stored")
 		check(res.task_set.hash_hex() != ts.hash_hex(), "kappa changes task_set_hash")
 		check_eq(ts.config.ctx_switch_cost, 0, "original task set unchanged")
+
+## cores defaults to 1 and accepts 1 to MAX_CORES, even more cores than tasks.
+## It is part of the run descriptor, so it changes task_set_hash.
+func test_cores() -> void:
+	var ts := U.load_set(U.G1_PATH)
+	check_eq(ts.config.cores, 1, "default cores")
+	for m: int in [2, 4, SimConst.MAX_CORES]:
+		var res := TaskSetIO.with_overrides(ts, {"cores": m})
+		check(res.ok(), "cores = %d accepted: %s" % [m, res.error_text()])
+		if res.ok():
+			check_eq(res.task_set.config.cores, m, "cores = %d stored" % m)
+			check(res.task_set.hash_hex() != ts.hash_hex(), "cores = %d changes task_set_hash" % m)
 
 func test_auto_horizon_limits() -> void:
 	# Coprime large periods: hyperperiod far above max_horizon -> error.

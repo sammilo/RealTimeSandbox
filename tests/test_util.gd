@@ -40,7 +40,7 @@ static func job_segments(ev_log: EventLog) -> Array:
 	var out: Array = []
 	for seg: PackedInt32Array in ev_log.segments():
 		if seg[EventLog.SEG_TASK] != 0:
-			out.append(Array(seg))
+			out.append(Array(seg.slice(0, 4)))
 	return out
 
 ## Idle stretches as [start, end] int arrays.

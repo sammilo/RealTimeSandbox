@@ -56,6 +56,11 @@ func _init(p_task_set: TaskSet, p_trace: Trace, p_scheduler: Scheduler) -> void:
 ## Convenience: generate the trace and the scheduler from the task set's config.
 ## Returns null if trace generation fails.
 static func create(ts: TaskSet, policy: int) -> SimEngine:
+	# This engine is single-core. The assert in _init() is removed in release
+	# builds, so refuse multi-core task sets here as well.
+	if ts.config.cores != 1:
+		push_error("SimEngine is single-core; task set has %d cores" % ts.config.cores)
+		return null
 	var tr := TraceGenerator.generate(ts)
 	if not tr.ok():
 		push_error(tr.error)

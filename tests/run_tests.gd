@@ -17,6 +17,7 @@ const SUITES := [
 	"res://tests/test_engine_properties.gd",
 	"res://tests/test_metrics.gd",
 	"res://tests/test_baselines.gd",
+	"res://tests/test_event_log.gd",
 ]
 
 func _initialize() -> void:

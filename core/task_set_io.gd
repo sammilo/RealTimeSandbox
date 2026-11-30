@@ -174,9 +174,9 @@ static func _parse_config(cd: Dictionary, e: Array[String]) -> SimConfig:
 
 	c.sticky_ties = _read_bool(cd, "sticky_ties", p, e, true)
 
-	c.cores = _read_int(cd, "cores", p, e, false, 1, 1, 1024)
-	if c.cores != 1:
-		e.append("%s.cores: multi-core is reserved; v1 requires cores = 1" % p)
+	# Number of cores m, from 1 to MAX_CORES (default 1). More cores than tasks
+	# is allowed: the extra cores simply stay idle.
+	c.cores = _read_int(cd, "cores", p, e, false, 1, 1, SimConst.MAX_CORES)
 
 	c.tick_us = _read_int(cd, "tick_us", p, e, false, 0, 1, SimConst.MAX_PARAM)
 	return c

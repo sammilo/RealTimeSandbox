@@ -47,6 +47,12 @@ const POLICY_EDF := 3
 const POLICY_LLF := 4
 const POLICY_NAMES := ["?", "FIFO", "RM", "EDF", "LLF"]
 
+# Multi-core scheduling modes. Chosen per run, like the policy; not stored in
+# the task-set file (which holds only the number of cores).
+const MODE_GLOBAL := 1 # one shared ready set; the m most urgent jobs run
+const MODE_PARTITIONED := 2 # tasks assigned to cores before the run
+const MODE_NAMES := ["?", "global", "partitioned"]
+
 # Random-stream purposes 
 const PURPOSE_ARRIVAL := 1
 const PURPOSE_EXEC := 2
@@ -55,6 +61,7 @@ const PURPOSE_TASKGEN := 3 # experiments / random test sets only
 # Limits enforced on load 
 const MAX_TASKS := 32
 const MAX_TASK_ID := 65535
+const MAX_CORES := 16 # config "cores" accepted from 1 to MAX_CORES
 const MAX_PARAM := 1_000_000 # C, T, D, phase, max_extra
 const DEFAULT_MAX_HORIZON := 1_000_000
 # Absolute ceiling for max_horizon. Keeps every tick value inside int32, which
@@ -72,6 +79,17 @@ static func policy_name(policy: int) -> String:
 ## or 0 if the name is unknown.
 static func policy_from_name(policy: String) -> int:
 	var idx := POLICY_NAMES.find(policy.to_upper())
+	return idx if idx >= 1 else 0
+
+static func mode_name(mode: int) -> String:
+	if mode >= 1 and mode < MODE_NAMES.size():
+		return MODE_NAMES[mode]
+	return "?"
+
+## Returns the mode code for "global" or "partitioned" (case-insensitive),
+## or 0 if the name is unknown.
+static func mode_from_name(mode: String) -> int:
+	var idx := MODE_NAMES.find(mode.to_lower())
 	return idx if idx >= 1 else 0
 
 static func event_name(ev_type: int) -> String:

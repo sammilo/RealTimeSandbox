@@ -55,6 +55,11 @@ static func validate(ts: TaskSet, trace: Trace, ev_log: EventLog, policy: int) -
 
 	## STAGE 1: validates that ticks are between 0 and H, records are in 
 	## cannonical order, there are no dupe keys, and END appears once at tick H.
+	# This validator checks single-core runs only.
+	if ts.config.cores != 1:
+		rep.add("CHECK 1: task set has %d cores; this validator is single-core" % ts.config.cores)
+		return rep
+
 	var n := ev_log.size()
 	if n == 0:
 		rep.add("CHECK 1: event log is empty")
@@ -64,7 +69,9 @@ static func validate(ts: TaskSet, trace: Trace, ev_log: EventLog, policy: int) -
 		if t < 0 or t > h:
 			rep.add("CHECK 1: record %d has tick %d outside [0, %d]" % [i, t, h])
 		if i > 0 and not _record_less(ev_log, i - 1, i):
-			rep.add("CHECK 1: records %d and %d are not in canonical order (tick, type, task, job)" % [i - 1, i])
+			rep.add("CHECK 1: records %d and %d are not in canonical order (tick, type, task, job, core)" % [i - 1, i])
+		if ev_log.at(i, EventLog.F_CORE) != 0:
+			rep.add("CHECK 1: record %d has core %d; single-core records use core 0" % [i, ev_log.at(i, EventLog.F_CORE)])
 		if ev_log.at(i, EventLog.F_TYPE) == SimConst.EV_END and i != n - 1:
 			rep.add("CHECK 1: END is not the last record")
 	if ev_log.at(n - 1, EventLog.F_TYPE) != SimConst.EV_END or ev_log.at(n - 1, EventLog.F_TICK) != h:
@@ -320,9 +327,9 @@ static func _insert_sorted(ready: Array[int], p: int, trace: Trace) -> void:
 static func _wcet(ts: TaskSet, trace: Trace, p: int) -> int:
 	return ts.get_task(trace.at(p, Trace.F_TASK)).wcet
 
-## Lexicographic (tick, type, task, job) comparison of two log records.
+## Lexicographic (tick, type, task, job, core) comparison of two log records.
 static func _record_less(ev_log: EventLog, a: int, b: int) -> bool:
-	for f in [EventLog.F_TICK, EventLog.F_TYPE, EventLog.F_TASK, EventLog.F_JOB]:
+	for f in [EventLog.F_TICK, EventLog.F_TYPE, EventLog.F_TASK, EventLog.F_JOB, EventLog.F_CORE]:
 		var va := ev_log.at(a, f)
 		var vb := ev_log.at(b, f)
 		if va != vb:
@@ -337,5 +344,6 @@ static func _label(trace: Trace, p: int) -> String:
 		return "nothing"
 	return "J%d,%d" % [trace.at(p, Trace.F_TASK), trace.at(p, Trace.F_JOB)]
 static func _fmt(ev: EventLog, r: int) -> String:
-	return "[%d %s J%d,%d aux=%d]" % [ev.at(r, EventLog.F_TICK), SimConst.event_name(ev.at(r, EventLog.F_TYPE)),
-			ev.at(r, EventLog.F_TASK), ev.at(r, EventLog.F_JOB), ev.at(r, EventLog.F_AUX)]
+	return "[%d %s J%d,%d aux=%d core=%d]" % [ev.at(r, EventLog.F_TICK), SimConst.event_name(ev.at(r, EventLog.F_TYPE)),
+			ev.at(r, EventLog.F_TASK), ev.at(r, EventLog.F_JOB), ev.at(r, EventLog.F_AUX),
+			ev.at(r, EventLog.F_CORE)]
