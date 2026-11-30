@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "sporadic_demo",
+  "seed": 2026,
+  "config": {
+	"horizon": 400,
+	"miss_policy": "continue",
+	"sticky_ties": true
+  },
+  "tasks": [
+	{ "id": 1, "name": "sensor", "type": "periodic", "C": 2, "T": 10, "D": 10, "phase": 0,
+	  "exec_model": { "kind": "uniform", "min": 1, "max": 2 } },
+	{ "id": 2, "name": "control", "type": "periodic", "C": 5, "T": 20, "D": 15, "phase": 2,
+	  "exec_model": { "kind": "mostly_low", "p_high_permille": 200, "min": 2, "low_max": 4 } },
+	{ "id": 3, "name": "logger", "type": "periodic", "C": 8, "T": 50, "D": 50, "phase": 0 },
+	{ "id": 4, "name": "alarm", "type": "sporadic", "C": 3, "T": 25, "D": 8, "phase": 5,
+	  "arrival_model": { "kind": "uniform_extra", "max_extra": 30 },
+	  "exec_model": { "kind": "uniform", "min": 1 } },
+	{ "id": 5, "name": "operator_cmd", "type": "sporadic", "C": 4, "T": 40, "D": 30, "phase": 0,
+	  "arrival_model": { "kind": "geometric", "p_permille": 100, "max_extra": 60 } }
+  ]
+}

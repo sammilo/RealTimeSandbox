@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "harmonic_full",
+  "seed": 1,
+  "config": { "horizon": "auto" },
+  "tasks": [
+	{ "id": 1, "type": "periodic", "C": 5, "T": 10 },
+	{ "id": 2, "type": "periodic", "C": 6, "T": 20 },
+	{ "id": 3, "type": "periodic", "C": 8, "T": 40 }
+  ]
+}

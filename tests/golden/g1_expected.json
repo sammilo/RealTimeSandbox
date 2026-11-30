@@ -1,0 +1,345 @@
+{
+  "task_set": "res://data/tasksets/g1_ll_counterexample.json",
+  "notes": "Segments are [start, end, task_id, job_index] over [start, end). miss_events are [tick, type, task_id, job_index, aux] with type 2 = MISS, 3 = ABORT. derivation \"hand\" = derived on paper in spec section 15 and cross-checked by an independent Python reference; \"reference\" = produced by that reference only, so re-derive it by hand before treating it as golden.",
+  "runs": [
+	{
+	  "id": "rm",
+	  "policy": "RM",
+	  "overrides": {},
+	  "derivation": "hand",
+	  "segments": [
+		[0, 2, 1, 1],
+		[2, 5, 2, 1],
+		[5, 7, 1, 2],
+		[7, 8, 2, 1],
+		[8, 10, 2, 2],
+		[10, 12, 1, 3],
+		[12, 14, 2, 2],
+		[14, 15, 2, 3],
+		[15, 17, 1, 4],
+		[17, 20, 2, 3],
+		[20, 22, 1, 5],
+		[22, 25, 2, 4],
+		[25, 27, 1, 6],
+		[27, 28, 2, 4],
+		[28, 30, 2, 5],
+		[30, 32, 1, 7],
+		[32, 34, 2, 5]
+	  ],
+	  "idle": [
+		[34, 35]
+	  ],
+	  "miss_events": [
+		[7, 2, 2, 1, 1]
+	  ],
+	  "summary": {
+		"misses": 1,
+		"aborts": 0,
+		"max_tardiness": 1,
+		"context_switches": 16,
+		"preemptions": 5,
+		"dispatches": 17,
+		"busy_ticks": 34,
+		"idle_ticks": 1,
+		"completed": 12,
+		"worst_response": {
+		  "1": 2,
+		  "2": 8
+		},
+		"min_laxity": {
+		  "1": 3,
+		  "2": -1
+		}
+	  }
+	},
+	{
+	  "id": "edf_sticky",
+	  "policy": "EDF",
+	  "overrides": {},
+	  "derivation": "hand",
+	  "segments": [
+		[0, 2, 1, 1],
+		[2, 6, 2, 1],
+		[6, 8, 1, 2],
+		[8, 12, 2, 2],
+		[12, 14, 1, 3],
+		[14, 15, 2, 3],
+		[15, 17, 1, 4],
+		[17, 20, 2, 3],
+		[20, 22, 1, 5],
+		[22, 26, 2, 4],
+		[26, 28, 1, 6],
+		[28, 32, 2, 5],
+		[32, 34, 1, 7]
+	  ],
+	  "idle": [
+		[34, 35]
+	  ],
+	  "miss_events": [],
+	  "summary": {
+		"misses": 0,
+		"aborts": 0,
+		"max_tardiness": 0,
+		"context_switches": 12,
+		"preemptions": 1,
+		"dispatches": 13,
+		"busy_ticks": 34,
+		"idle_ticks": 1,
+		"completed": 12,
+		"worst_response": {
+		  "1": 4,
+		  "2": 6
+		},
+		"min_laxity": {
+		  "1": 1,
+		  "2": 1
+		}
+	  }
+	},
+	{
+	  "id": "edf_nonsticky",
+	  "policy": "EDF",
+	  "overrides": {
+		"sticky_ties": false
+	  },
+	  "derivation": "hand",
+	  "segments": [
+		[0, 2, 1, 1],
+		[2, 6, 2, 1],
+		[6, 8, 1, 2],
+		[8, 12, 2, 2],
+		[12, 14, 1, 3],
+		[14, 15, 2, 3],
+		[15, 17, 1, 4],
+		[17, 20, 2, 3],
+		[20, 22, 1, 5],
+		[22, 26, 2, 4],
+		[26, 28, 1, 6],
+		[28, 30, 2, 5],
+		[30, 32, 1, 7],
+		[32, 34, 2, 5]
+	  ],
+	  "idle": [
+		[34, 35]
+	  ],
+	  "miss_events": [],
+	  "summary": {
+		"misses": 0,
+		"aborts": 0,
+		"max_tardiness": 0,
+		"context_switches": 13,
+		"preemptions": 2,
+		"dispatches": 14,
+		"busy_ticks": 34,
+		"idle_ticks": 1,
+		"completed": 12,
+		"worst_response": {
+		  "1": 4,
+		  "2": 6
+		},
+		"min_laxity": {
+		  "1": 1,
+		  "2": 1
+		}
+	  }
+	},
+	{
+	  "id": "fifo",
+	  "policy": "FIFO",
+	  "overrides": {},
+	  "derivation": "hand",
+	  "segments": [
+		[0, 2, 1, 1],
+		[2, 6, 2, 1],
+		[6, 8, 1, 2],
+		[8, 12, 2, 2],
+		[12, 14, 1, 3],
+		[14, 18, 2, 3],
+		[18, 20, 1, 4],
+		[20, 22, 1, 5],
+		[22, 26, 2, 4],
+		[26, 28, 1, 6],
+		[28, 32, 2, 5],
+		[32, 34, 1, 7]
+	  ],
+	  "idle": [
+		[34, 35]
+	  ],
+	  "miss_events": [],
+	  "summary": {
+		"misses": 0,
+		"aborts": 0,
+		"max_tardiness": 0,
+		"context_switches": 11,
+		"preemptions": 0,
+		"dispatches": 12,
+		"busy_ticks": 34,
+		"idle_ticks": 1,
+		"completed": 12,
+		"worst_response": {
+		  "1": 5,
+		  "2": 6
+		},
+		"min_laxity": {
+		  "1": 0,
+		  "2": 1
+		}
+	  }
+	},
+	{
+	  "id": "rm_abort",
+	  "policy": "RM",
+	  "overrides": {
+		"miss_policy": "abort"
+	  },
+	  "derivation": "reference",
+	  "segments": [
+		[0, 2, 1, 1],
+		[2, 5, 2, 1],
+		[5, 7, 1, 2],
+		[7, 10, 2, 2],
+		[10, 12, 1, 3],
+		[12, 13, 2, 2],
+		[14, 15, 2, 3],
+		[15, 17, 1, 4],
+		[17, 20, 2, 3],
+		[20, 22, 1, 5],
+		[22, 25, 2, 4],
+		[25, 27, 1, 6],
+		[27, 28, 2, 4],
+		[28, 30, 2, 5],
+		[30, 32, 1, 7],
+		[32, 34, 2, 5]
+	  ],
+	  "idle": [
+		[13, 14],
+		[34, 35]
+	  ],
+	  "miss_events": [
+		[7, 2, 2, 1, 1],
+		[7, 3, 2, 1, 3]
+	  ],
+	  "summary": {
+		"misses": 1,
+		"aborts": 1,
+		"max_tardiness": 0,
+		"context_switches": 14,
+		"preemptions": 5,
+		"dispatches": 16,
+		"busy_ticks": 33,
+		"idle_ticks": 2,
+		"completed": 11,
+		"worst_response": {
+		  "1": 2,
+		  "2": 7
+		},
+		"min_laxity": {
+		  "1": 3,
+		  "2": 0
+		}
+	  }
+	},
+	{
+	  "id": "llf_sticky",
+	  "policy": "LLF",
+	  "overrides": {},
+	  "derivation": "reference",
+	  "segments": [
+		[0, 1, 1, 1],
+		[1, 3, 2, 1],
+		[3, 4, 1, 1],
+		[4, 6, 2, 1],
+		[6, 8, 1, 2],
+		[8, 12, 2, 2],
+		[12, 14, 1, 3],
+		[14, 16, 2, 3],
+		[16, 18, 1, 4],
+		[18, 20, 2, 3],
+		[20, 22, 1, 5],
+		[22, 26, 2, 4],
+		[26, 28, 1, 6],
+		[28, 31, 2, 5],
+		[31, 33, 1, 7],
+		[33, 34, 2, 5]
+	  ],
+	  "idle": [
+		[34, 35]
+	  ],
+	  "miss_events": [],
+	  "summary": {
+		"misses": 0,
+		"aborts": 0,
+		"max_tardiness": 0,
+		"context_switches": 15,
+		"preemptions": 4,
+		"dispatches": 16,
+		"busy_ticks": 34,
+		"idle_ticks": 1,
+		"completed": 12,
+		"worst_response": {
+		  "1": 4,
+		  "2": 6
+		},
+		"min_laxity": {
+		  "1": 1,
+		  "2": 1
+		}
+	  }
+	},
+	{
+	  "id": "llf_nonsticky",
+	  "policy": "LLF",
+	  "overrides": {
+		"sticky_ties": false
+	  },
+	  "derivation": "reference",
+	  "segments": [
+		[0, 1, 1, 1],
+		[1, 2, 2, 1],
+		[2, 3, 1, 1],
+		[3, 6, 2, 1],
+		[6, 8, 1, 2],
+		[8, 11, 2, 2],
+		[11, 12, 1, 3],
+		[12, 13, 2, 2],
+		[13, 14, 1, 3],
+		[14, 15, 2, 3],
+		[15, 16, 1, 4],
+		[16, 17, 2, 3],
+		[17, 18, 1, 4],
+		[18, 20, 2, 3],
+		[20, 22, 1, 5],
+		[22, 26, 2, 4],
+		[26, 28, 1, 6],
+		[28, 30, 2, 5],
+		[30, 31, 1, 7],
+		[31, 32, 2, 5],
+		[32, 33, 1, 7],
+		[33, 34, 2, 5]
+	  ],
+	  "idle": [
+		[34, 35]
+	  ],
+	  "miss_events": [],
+	  "summary": {
+		"misses": 0,
+		"aborts": 0,
+		"max_tardiness": 0,
+		"context_switches": 21,
+		"preemptions": 10,
+		"dispatches": 22,
+		"busy_ticks": 34,
+		"idle_ticks": 1,
+		"completed": 12,
+		"worst_response": {
+		  "1": 4,
+		  "2": 6
+		},
+		"min_laxity": {
+		  "1": 1,
+		  "2": 1
+		}
+	  }
+	}
+  ]
+}

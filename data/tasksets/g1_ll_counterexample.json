@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "g1_ll_counterexample",
+  "seed": 12345,
+  "config": {
+	"horizon": 35,
+	"max_horizon": 1000000,
+	"miss_policy": "continue",
+	"ctx_switch_cost": 0,
+	"sticky_ties": true,
+	"cores": 1,
+	"tick_us": null
+  },
+  "tasks": [
+	{ "id": 1, "name": "t1", "type": "periodic", "C": 2, "T": 5, "D": 5, "phase": 0,
+	  "exec_model": { "kind": "constant" } },
+	{ "id": 2, "name": "t2", "type": "periodic", "C": 4, "T": 7, "D": 7, "phase": 0,
+	  "exec_model": { "kind": "constant" } }
+  ]
+}
