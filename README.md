@@ -4,7 +4,7 @@ A deterministic, discrete-time simulator for real-time CPU scheduling, built in 
 
 📄 **Related Research Paper:** [Final_Report.pdf](https://github.com/user-attachments/files/36203213/Final_Report.pdf)
 
-<img width="1865" height="1046" alt="image" src="https://github.com/user-attachments/assets/4b83aacd-90ad-4efb-a094-82a612a93264" />
+![Results Screen](https://github.com/user-attachments/assets/4b83aacd-90ad-4efb-a094-82a612a93264)
 
 ## Features
 
