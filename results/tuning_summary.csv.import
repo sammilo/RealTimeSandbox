@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bw4ef1bdkf3ab"
+
+[deps]
+
+files=["res://results/tuning_summary.scheduler.translation", "res://results/tuning_summary.misses.translation", "res://results/tuning_summary.tardiness.translation", "res://results/tuning_summary.miss.translation", "res://results/tuning_summary.sets.translation"]
+
+source_file="res://results/tuning_summary.csv"
+dest_files=["res://results/tuning_summary.scheduler.translation", "res://results/tuning_summary.misses.translation", "res://results/tuning_summary.tardiness.translation", "res://results/tuning_summary.miss.translation", "res://results/tuning_summary.sets.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

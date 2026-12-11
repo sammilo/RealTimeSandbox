@@ -1,0 +1,277 @@
+{
+  "note": "Written by tools/run_experiments.gd.",
+  "cores": [
+    2,
+    4
+  ],
+  "sets_per_point": 100,
+  "u_over_m_permille": [
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650,
+    700,
+    750,
+    800,
+    850,
+    900,
+    950,
+    1000
+  ],
+  "kappas": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "extras_permille": [
+    0,
+    250,
+    500,
+    1000
+  ],
+  "experiments": [
+    "schedulability",
+    "overhead",
+    "sporadic"
+  ],
+  "seed": 7,
+  "periods": [
+    10,
+    20,
+    25,
+    40,
+    50,
+    100
+  ],
+  "tasks_per_set": "2m + 1",
+  "tuned_weights": [
+    1,
+    0,
+    0,
+    -1
+  ],
+  "tuned_formula": "1*(d-t) + 0*laxity + 0*T + -1*rem",
+  "validated": true,
+  "validation_failures": 0,
+  "points": [
+    {
+      "cores": 2,
+      "u_norm": 0.3,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.3176
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.35,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.3664
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.4,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.41665
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.45,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.462625
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.5,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.5135
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.55,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.55805
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.6,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.61155
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.65,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.660125
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.7,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.706775
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.75,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.753575
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.8,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.80555
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.85,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.854974999999999
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.9,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.90465
+    },
+    {
+      "cores": 2,
+      "u_norm": 0.95,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.9561
+    },
+    {
+      "cores": 2,
+      "u_norm": 1.0,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 1.004175
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.3,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.31625
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.35,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.3634875
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.4,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.412075
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.45,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.4614875
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.5,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.5103375
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.55,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.55665
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.6,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.6110375
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.65,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.6555375
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.7,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.706575
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.75,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.7557625
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.8,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.8028875
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.85,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.853375
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.9,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.9067125
+    },
+    {
+      "cores": 4,
+      "u_norm": 0.95,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 0.9560625
+    },
+    {
+      "cores": 4,
+      "u_norm": 1.0,
+      "generated": 100,
+      "failed": 0,
+      "mean_u_actual_over_m": 1.003525
+    }
+  ],
+  "spec_version": "1.0",
+  "godot_version": "4.7.2-stable (steam)",
+  "generated_utc": "2026-12-11T06:13:51",
+  "elapsed": "13m24s"
+}

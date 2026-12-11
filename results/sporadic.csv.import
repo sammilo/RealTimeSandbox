@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b2k5aqovphc0x"
+
+[deps]
+
+files=["res://results/sporadic.u.translation", "res://results/sporadic.scheduler.translation", "res://results/sporadic.extra.translation", "res://results/sporadic.misses.translation", "res://results/sporadic.resolved.translation", "res://results/sporadic.miss.translation", "res://results/sporadic.miss.translation", "res://results/sporadic.ran.translation", "res://results/sporadic.sets.translation"]
+
+source_file="res://results/sporadic.csv"
+dest_files=["res://results/sporadic.u.translation", "res://results/sporadic.scheduler.translation", "res://results/sporadic.extra.translation", "res://results/sporadic.misses.translation", "res://results/sporadic.resolved.translation", "res://results/sporadic.miss.translation", "res://results/sporadic.miss.translation", "res://results/sporadic.ran.translation", "res://results/sporadic.sets.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

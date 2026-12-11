@@ -45,7 +45,10 @@ const POLICY_FIFO := 1
 const POLICY_RM := 2
 const POLICY_EDF := 3
 const POLICY_LLF := 4
-const POLICY_NAMES := ["?", "FIFO", "RM", "EDF", "LLF"]
+# Learned weighted priority (TunedScheduler). Global mode only; its weights
+# come from TunedWeights and are part of the run, like the policy itself.
+const POLICY_TUNED := 5
+const POLICY_NAMES := ["?", "FIFO", "RM", "EDF", "LLF", "Tuned"]
 
 # Multi-core scheduling modes. Chosen per run, like the policy; not stored in
 # the task-set file (which holds only the number of cores).
@@ -75,11 +78,14 @@ static func policy_name(policy: int) -> String:
 		return POLICY_NAMES[policy]
 	return "?"
 
-## Returns the policy code for "FIFO", "RM", "EDF" or "LLF" (case-insensitive),
-## or 0 if the name is unknown.
+## Returns the policy code for "FIFO", "RM", "EDF", "LLF" or "Tuned"
+## (case-insensitive), or 0 if the name is unknown.
 static func policy_from_name(policy: String) -> int:
-	var idx := POLICY_NAMES.find(policy.to_upper())
-	return idx if idx >= 1 else 0
+	var wanted := policy.to_upper()
+	for i in range(1, POLICY_NAMES.size()):
+		if (POLICY_NAMES[i] as String).to_upper() == wanted:
+			return i
+	return 0
 
 static func mode_name(mode: int) -> String:
 	if mode >= 1 and mode < MODE_NAMES.size():

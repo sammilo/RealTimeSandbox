@@ -56,6 +56,40 @@ func precedes(a: Job, b: Job, running: Job, now: int) -> bool:
 		return a.task_id < b.task_id
 	return a.job_index < b.job_index
 
+## Multi-core version of precedes() for global scheduling. Same chain, but the
+## sticky rule favours a job that is running on any core (job.core >= 0) over
+## one that is not. Two running (or two waiting) jobs fall through to task id.
+func precedes_global(a: Job, b: Job, now: int) -> bool:
+	var ka := priority_key(a, now)
+	var kb := priority_key(b, now)
+	if ka != kb:
+		return ka < kb
+	if sticky_ties and uses_sticky_ties():
+		var a_running := a.core >= 0
+		var b_running := b.core >= 0
+		if a_running != b_running:
+			return a_running
+	if a.task_id != b.task_id:
+		return a.task_id < b.task_id
+	return a.job_index < b.job_index
+
+## Global scheduling: the m most urgent ready jobs (fewer if fewer are ready),
+## most urgent first. Built from m repeated min-scans with precedes_global(), so
+## no sorting by a key that can tie. For preemptive policies only (global EDF
+## and RM); FIFO's non-preemption is not applied here.
+## Pure function of (ready, each job's core, now, m), like pick_next().
+func select_m(ready: Array[Job], now: int, m: int) -> Array[Job]:
+	var picked: Array[Job] = []
+	for _k in mini(m, ready.size()):
+		var best: Job = null
+		for j: Job in ready:
+			if picked.has(j):
+				continue
+			if best == null or precedes_global(j, best, now):
+				best = j
+		picked.append(best)
+	return picked
+
 ## Chooses the job to run in tick [now, now+1), or null to idle.
 ## `ready` is in canonical (task_id, job_index) order. 
 ## `running` is the job that ran in previous tick if it's still ready, else null.

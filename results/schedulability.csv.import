@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cq4nfrqejqmue"
+
+[deps]
+
+files=["res://results/schedulability.u.translation", "res://results/schedulability.scheduler.translation", "res://results/schedulability.source.translation", "res://results/schedulability.schedulable.translation", "res://results/schedulability.sets.translation", "res://results/schedulability.ratio.translation"]
+
+source_file="res://results/schedulability.csv"
+dest_files=["res://results/schedulability.u.translation", "res://results/schedulability.scheduler.translation", "res://results/schedulability.source.translation", "res://results/schedulability.schedulable.translation", "res://results/schedulability.sets.translation", "res://results/schedulability.ratio.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

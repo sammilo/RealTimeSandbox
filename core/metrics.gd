@@ -2,6 +2,10 @@ class_name Metrics
 extends RefCounted
 ## Run metrics computed from the event log in one pass. Used by UI.
 ##
+## Works for single-core and multi-core logs (global or partitioned): each
+## record's core field says which core's lane it belongs to. Time totals are in
+## core-ticks, so busy + idle = cores * elapsed.
+##
 ## The same function serves the live HUD (pass elapsed = engine.now on an
 ## unfinished log) and the batch runner (finished log, elapsed = H), so the
 ## numbers on screen and in result files can never disagree.
@@ -42,6 +46,7 @@ class JobTable extends RefCounted:
 	var abort_tick := PackedInt32Array() # -1 = not aborted
 	var executed := PackedInt32Array() # ticks executed so far
 	var last_end := PackedInt32Array() # end of the latest segment, -1 = never ran
+	var last_core := PackedInt32Array() # core of the latest DISPATCH, -1 = never ran
 
 	func add(key: int, task_id: int, r: int, d: int) -> void:
 		index[key] = task.size()
@@ -52,6 +57,7 @@ class JobTable extends RefCounted:
 		abort_tick.append(-1)
 		executed.append(0)
 		last_end.append(-1)
+		last_core.append(-1)
 
 	func find(key: int) -> int:
 		return index.get(key, -1)
@@ -59,17 +65,60 @@ class JobTable extends RefCounted:
 	func size() -> int:
 		return task.size()
 
+## Working storage for per-core values during compute(), indexed by core.
+## Grows on demand, so a log with a core number above ts.config.cores still
+## gets counted (the validators are what report such a log as invalid).
+class CoreTable extends RefCounted:
+	var occupant_is_job := PackedByteArray() # 1 if a job ran on the core in its latest tick
+	var open_job := PackedInt32Array() # JobTable row of the open job bar, -1 = none
+	var open_start := PackedInt32Array()
+	var idle_open := PackedByteArray()
+	var idle_start := PackedInt32Array()
+	var busy := PackedInt32Array()
+	var idle := PackedInt32Array()
+	var switches := PackedInt32Array() # context switches on this core
+
+	func ensure(c: int) -> void:
+		while open_job.size() <= c:
+			occupant_is_job.append(0)
+			open_job.append(-1)
+			open_start.append(0)
+			idle_open.append(0)
+			idle_start.append(0)
+			busy.append(0)
+			idle.append(0)
+			switches.append(0)
+
+	func size() -> int:
+		return open_job.size()
+
+	## The core whose open job bar holds JobTable row jx, or -1.
+	func core_running(jx: int) -> int:
+		if jx < 0:
+			return -1
+		for c in open_job.size():
+			if open_job[c] == jx:
+				return c
+		return -1
+
 # Time-keeping values
+var cores: int = 1 # m, from the task set's config
 var elapsed: int = 0 # ticks covered (H for a finished run)
 var ended: bool = false # the log contains END
-var busy_ticks: int = 0
-var idle_ticks: int = 0
-var overhead_ticks: int = 0 # always 0 in v1 (kappa = 0)
+var busy_ticks: int = 0 # summed over cores (core-ticks)
+var idle_ticks: int = 0 # summed over cores (core-ticks)
+var overhead_ticks: int = 0 # reserved for simulated overhead; always 0 (overhead is only accounted)
 
 # Switching stats
 var dispatches: int = 0 # DISPATCH events
 var context_switches: int = 0 # job -> different job between consecutive ticks 
 var preemptions: int = 0 # context switches away from an unfinished job
+var migrations: int = 0 # DISPATCH of a job that already ran (aux > 0) on a different core than last time
+
+# Per-core values, index = core. Totals above are their sums.
+var core_busy := PackedInt32Array()
+var core_idle := PackedInt32Array()
+var core_context_switches := PackedInt32Array()
 
 # Job stats
 var released: int = 0
@@ -88,16 +137,18 @@ var u_static: float = 0.0 # sum C/T (display)
 var u_static_num: int = 0 # exact fraction num/den in lowest terms ... ->
 var u_static_den: int = 1
 var u_static_exact: bool = true # ... -> unless the denominator too large
-var u_observed: float = 0.0 # busy / elapsed
-var u_demand: float = -1.0 # sum of actual e over the trace / H (-1 without a trace)
+var u_static_per_core: float = 0.0 # u_static / cores, comparable with 1
+var u_observed: float = 0.0 # busy / (cores * elapsed)
+var u_demand: float = -1.0 # sum of actual e over the trace / (cores * H) (-1 without a trace)
 
 # Context-switch overhead accounting. The schedule is simulated with free
 # switches; these values estimate what the switches would have cost.
 var ctx_switch_cost: int = 0 # kappa, copied from the task set's config
 var switch_overhead_ticks: int = 0 # context_switches * kappa
-var u_effective: float = 0.0 # (busy + switch overhead) / elapsed; can exceed 1
-var overhead_ratio: float = 0.0 # switch overhead / elapsed
-var fits_with_overhead: bool = true # busy + switch overhead <= elapsed (exact, in ints)
+var u_effective: float = 0.0 # (busy + switch overhead) / (cores * elapsed); can exceed 1
+var overhead_ratio: float = 0.0 # switch overhead / (cores * elapsed)
+var fits_with_overhead: bool = true # on EVERY core: busy + switch overhead <= elapsed (exact, in ints)
+var overhead_misfit_core: int = -1 # first core that does not fit, -1 if all fit
 
 var per_task: Array[TaskStats] = [] # ascending task id
 
@@ -105,13 +156,20 @@ func miss_ratio() -> float:
 	return float(misses) / float(resolved) if resolved > 0 else 0.0
 
 func idle_ratio() -> float:
-	return float(idle_ticks) / float(elapsed) if elapsed > 0 else 0.0
+	return float(idle_ticks) / float(cores * elapsed) if elapsed > 0 else 0.0
 
 ## The schedule itself was simulated with free switches; this says that a real
 ## CPU paying kappa ticks per context switch could not have run it in time.
 func overhead_note() -> String:
 	if fits_with_overhead:
 		return ""
+	if cores > 1:
+		var c := overhead_misfit_core
+		var core_overhead := core_context_switches[c] * ctx_switch_cost
+		return ("With a context-switch cost of %d tick(s), core %d needs %d ticks of CPU time "
+				+ "(%d busy + %d overhead) in %d ticks, so the system would not have been able "
+				+ "to fit this schedule.") % [ctx_switch_cost, c, core_busy[c] + core_overhead,
+				core_busy[c], core_overhead, elapsed]
 	return ("Effective utilization %.3f > 1: with a context-switch cost of %d tick(s), "
 			+ "this schedule needs %d ticks of CPU time (%d busy + %d overhead) in %d ticks, "
 			+ "so the system would not have been able to fit it.") % [u_effective,
@@ -143,14 +201,13 @@ static func compute(ev_log: EventLog, ts: TaskSet, trace: Trace, elapsed_ticks: 
 	# Per-job working arrays, in release order.
 	var jt := JobTable.new()
 
-	# Segment state. occupant_is_job tracks what ran in the most recent tick:
-	# only DISPATCH (job) and IDLE_BEGIN (idle) change it, because every tick
-	# either continues the previous occupant or starts with one of those events.
-	var occupant_is_job := false # tracks context switches
-	var open_job := -1
-	var open_start := 0
-	var idle_open := false
-	var idle_start := 0
+	# Segment state, one entry per core (see CoreTable). occupant_is_job tracks
+	# what ran on a core in its most recent tick: only DISPATCH (job) and
+	# IDLE_BEGIN (idle) change it, because every tick either continues the
+	# previous occupant or starts with one of those events.
+	m.cores = ts.config.cores
+	var ct := CoreTable.new()
+	ct.ensure(m.cores - 1)
 
 	for i in ev_log.size():
 		var t := ev_log.at(i, EventLog.F_TICK)
@@ -164,39 +221,51 @@ static func compute(ev_log: EventLog, ts: TaskSet, trace: Trace, elapsed_ticks: 
 			# RELEASE aux = absolute deadline.
 			jt.add(key, ev_log.at(i, EventLog.F_TASK), t, ev_log.at(i, EventLog.F_AUX))
 		elif ty == SimConst.EV_DISPATCH:
-			if idle_open:
-				m.idle_ticks += t - idle_start
-				idle_open = false
-			if open_job >= 0: # cannot happen in a valid log; close defensively
-				_close_segment(m, jt, open_job, open_start, t)
+			var c := ev_log.at(i, EventLog.F_CORE)
+			ct.ensure(c)
+			if ct.idle_open[c] == 1:
+				ct.idle[c] += t - ct.idle_start[c]
+				ct.idle_open[c] = 0
+			if ct.open_job[c] >= 0: # cannot happen in a valid log; close defensively
+				_close_segment(m, jt, ct, c, t)
 			m.dispatches += 1
 			# Job -> job counts (including the next job of the same task, and a
 			# job replacing one that just completed or aborted); idle -> job
 			# and the very first dispatch do not count as context switches.
-			if occupant_is_job:
+			# Counted per core: each core follows the single-core definition.
+			if ct.occupant_is_job[c] == 1:
+				ct.switches[c] += 1
 				m.context_switches += 1
-			occupant_is_job = true
-			open_job = jt.find(key)
-			open_start = t
+			ct.occupant_is_job[c] = 1
+			var jd := jt.find(key)
+			# Migration: the job already ran (aux = ticks executed > 0) and
+			# its last DISPATCH was on a different core.
+			if jd >= 0:
+				if ev_log.at(i, EventLog.F_AUX) > 0 and jt.last_core[jd] >= 0 and jt.last_core[jd] != c:
+					m.migrations += 1
+				jt.last_core[jd] = c
+			ct.open_job[c] = jd
+			ct.open_start[c] = t
 		elif ty == SimConst.EV_PREEMPT:
 			m.preemptions += 1
-			if open_job >= 0 and open_job == jt.find(key):
-				_close_segment(m, jt, open_job, open_start, t)
-				open_job = -1
+			# Close the bar on whichever core runs this job.
+			var cp := ct.core_running(jt.find(key))
+			if cp >= 0:
+				_close_segment(m, jt, ct, cp, t)
 		elif ty == SimConst.EV_COMPLETE:
 			var jc := jt.find(key)
 			if jc >= 0:
 				jt.finish[jc] = t
-				if open_job == jc:
-					_close_segment(m, jt, open_job, open_start, t)
-					open_job = -1
+				var cc := ct.core_running(jc)
+				if cc >= 0:
+					_close_segment(m, jt, ct, cc, t)
 		elif ty == SimConst.EV_ABORT:
 			var ja := jt.find(key)
 			if ja >= 0:
 				jt.abort_tick[ja] = t
-				if open_job == ja: # close segment if aborted job = running job
-					_close_segment(m, jt, open_job, open_start, t)
-					open_job = -1
+				var ca := ct.core_running(ja)
+				if ca >= 0: # close segment if aborted job = running job
+					_close_segment(m, jt, ct, ca, t)
 		elif ty == SimConst.EV_MISS:
 			m.misses += 1
 			var tid_m := ev_log.at(i, EventLog.F_TASK)
@@ -204,21 +273,29 @@ static func compute(ev_log: EventLog, ts: TaskSet, trace: Trace, elapsed_ticks: 
 				var sm: TaskStats = stats_by_id[tid_m]
 				sm.misses += 1
 		elif ty == SimConst.EV_IDLE_BEGIN:
-			if open_job >= 0: # cannot happen in a valid log
-				_close_segment(m, jt, open_job, open_start, t)
-				open_job = -1
-			idle_open = true
-			idle_start = t
-			occupant_is_job = false # next DISPATCH isn't counted as context switch
+			var ci := ev_log.at(i, EventLog.F_CORE)
+			ct.ensure(ci)
+			if ct.open_job[ci] >= 0: # cannot happen in a valid log
+				_close_segment(m, jt, ct, ci, t)
+			ct.idle_open[ci] = 1
+			ct.idle_start[ci] = t
+			ct.occupant_is_job[ci] = 0 # next DISPATCH isn't counted as context switch
 		elif ty == SimConst.EV_END:
 			m.ended = true
 			m.elapsed = t
 
-	# Close whatever is still open at the end of the covered time.
-	if open_job >= 0:
-		_close_segment(m, jt, open_job, open_start, m.elapsed)
-	if idle_open:
-		m.idle_ticks += m.elapsed - idle_start
+	# Close whatever is still open at the end of the covered time, on every core.
+	for c in ct.size():
+		if ct.open_job[c] >= 0:
+			_close_segment(m, jt, ct, c, m.elapsed)
+		if ct.idle_open[c] == 1:
+			ct.idle[c] += m.elapsed - ct.idle_start[c]
+			ct.idle_open[c] = 0
+	m.core_busy = ct.busy
+	m.core_idle = ct.idle
+	m.core_context_switches = ct.switches
+	for c in ct.size():
+		m.idle_ticks += ct.idle[c]
 
 	# A job's deadline is "resolved" once miss detection for it has run. 
 	# On a finished log, that's every d <= H (the final pass checks d == H). 
@@ -285,32 +362,46 @@ static func compute(ev_log: EventLog, ts: TaskSet, trace: Trace, elapsed_ticks: 
 				m.min_laxity = lam
 				m.has_laxity = true
 
-	# Measure utilization
-	m.u_observed = float(m.busy_ticks) / float(m.elapsed) if m.elapsed > 0 else 0.0
+	# Measure utilization, per core-tick (cores * elapsed).
+	m.u_observed = float(m.busy_ticks) / float(m.cores * m.elapsed) if m.elapsed > 0 else 0.0
 	_static_utilization(m, ts)
+	m.u_static_per_core = m.u_static / float(m.cores)
 	if trace != null and trace.horizon > 0:
-		m.u_demand = float(trace.total_exec()) / float(trace.horizon)
+		m.u_demand = float(trace.total_exec()) / float(m.cores * trace.horizon)
 	_switch_overhead(m, ts)
 	return m
 
 ## Overhead accounting: every context switch (a job replacing a different job;
 ## idle -> job is free) would have cost kappa ticks. The fit test is exact,
-## in integers: the schedule fits if busy + overhead <= elapsed ticks.
+## in integers, and per core: the schedule fits if on every core
+## busy + overhead <= elapsed ticks (one core's spare time cannot absorb
+## another core's switches). With one core this is the single-core test.
 static func _switch_overhead(m: Metrics, ts: TaskSet) -> void:
 	m.ctx_switch_cost = ts.config.ctx_switch_cost
 	m.switch_overhead_ticks = m.context_switches * m.ctx_switch_cost
-	m.fits_with_overhead = m.busy_ticks + m.switch_overhead_ticks <= m.elapsed
+	m.fits_with_overhead = true
+	m.overhead_misfit_core = -1
+	for c in m.core_busy.size():
+		if m.core_busy[c] + m.core_context_switches[c] * m.ctx_switch_cost > m.elapsed:
+			m.fits_with_overhead = false
+			m.overhead_misfit_core = c
+			break
 	if m.elapsed > 0:
-		m.u_effective = float(m.busy_ticks + m.switch_overhead_ticks) / float(m.elapsed)
-		m.overhead_ratio = float(m.switch_overhead_ticks) / float(m.elapsed)
+		var core_ticks := float(m.cores * m.elapsed)
+		m.u_effective = float(m.busy_ticks + m.switch_overhead_ticks) / core_ticks
+		m.overhead_ratio = float(m.switch_overhead_ticks) / core_ticks
 		
-## Adds one finished job segment [start, end) to busy time and to the job.
-static func _close_segment(m: Metrics, jt: JobTable, jx: int, start: int, end_tick: int) -> void:
-	var length := end_tick - start
+## Closes the open job bar on core c at end_tick: adds [start, end) to busy
+## time (total and per core) and to the job.
+static func _close_segment(m: Metrics, jt: JobTable, ct: CoreTable, c: int, end_tick: int) -> void:
+	var jx := ct.open_job[c]
+	var length := end_tick - ct.open_start[c]
 	m.busy_ticks += length
+	ct.busy[c] += length
 	if jx >= 0:
 		jt.executed[jx] += length
 		jt.last_end[jx] = end_tick
+	ct.open_job[c] = -1
 
 ## U = sum C_i / T_i, both as a float and as an exact fraction num/den.
 ## Fractions are added as num/den + C/T = (num*T + C*den) / (den*T) and

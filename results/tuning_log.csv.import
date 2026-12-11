@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ts16v46ty067"
+
+[deps]
+
+files=["res://results/tuning_log.step.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.misses.translation", "res://results/tuning_log.tardiness.translation", "res://results/tuning_log.vectors.translation"]
+
+source_file="res://results/tuning_log.csv"
+dest_files=["res://results/tuning_log.step.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.w.translation", "res://results/tuning_log.misses.translation", "res://results/tuning_log.tardiness.translation", "res://results/tuning_log.vectors.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -4,7 +4,7 @@
   "log_version": 2,
   "godot_version": "4.7.2-stable (steam)",
   "os": "Windows",
-  "generated_utc": "2026-11-30T07:29:28",
+  "generated_utc": "2026-11-30T09:02:44",
   "rng": {
     "1": [
       1811587497,
@@ -95,6 +95,41 @@
       "task_set_hash": "aedb23eb96ef5dbd6000def2acaf9dfca29458d8dd20c6e8d80fcc7667a24531",
       "trace_hash": "510af01d539e50291f51e82f464e41df37f9b412a987cbdb1e1814717f64d86d",
       "log_hash": "0be7f283d6147222643145f24e2b077836e8bd0fd6838ec3b3fe6b1efb4e6c2e"
+    },
+    "dhall_global_edf": {
+      "task_set_hash": "7f752b81310e11c28f6efcb7136e5e67696dc5d155bdba6f6d946706f2453018",
+      "trace_hash": "c70657bac7dfecc2e78940ee0fc5819ad751ed4d52a112b36c9edf77ef13d00c",
+      "log_hash": "ce0249740c6bed2e92b4010280e3f6647ffa3cdd115e92a9b28dce3899487bf9"
+    },
+    "dhall_global_rm": {
+      "task_set_hash": "7f752b81310e11c28f6efcb7136e5e67696dc5d155bdba6f6d946706f2453018",
+      "trace_hash": "c70657bac7dfecc2e78940ee0fc5819ad751ed4d52a112b36c9edf77ef13d00c",
+      "log_hash": "cc7424181217ad57acfe0dacd81d2e17aa620981d66301695c0bbe782b4463a0"
+    },
+    "dhall_partitioned_edf": {
+      "task_set_hash": "7f752b81310e11c28f6efcb7136e5e67696dc5d155bdba6f6d946706f2453018",
+      "trace_hash": "c70657bac7dfecc2e78940ee0fc5819ad751ed4d52a112b36c9edf77ef13d00c",
+      "log_hash": "55da221b5159500bdd129c86c997bfe93b12dd34bff8a2053ad6c8d60bd1f65e"
+    },
+    "migration_global_edf": {
+      "task_set_hash": "b097ec580ff73726956ffe9adaa4f47aee4cc4a0bbfc159935a75451460cd02b",
+      "trace_hash": "81aba64e1a00e8f67859960b73d15db2a8c7be55ac52c10d4037a6cd44e38400",
+      "log_hash": "263fc474b67deab0434f7925816f44fc95ba66380b7ec5d0dc19a6c95f4f073c"
+    },
+    "sporadic_global_edf_2core": {
+      "task_set_hash": "bc9fdf5a570e09f4a06a76f2a6e1eb0ace4fa0cc8c49980df493fe780699699c",
+      "trace_hash": "4fdc0ade6fa254dc09ef8b8e628d1d0b97954ad77c05ac98adf869463b7e8ad3",
+      "log_hash": "b998916e50be5b178e9dcaeff0b63649bb08a2f49517efb2c37f165a55daf6dd"
+    },
+    "sporadic_global_rm_2core_abort": {
+      "task_set_hash": "be5cb8b0913ac7493b26717c678fc74fded55a0d9fbd297b8711025f649f422d",
+      "trace_hash": "4fdc0ade6fa254dc09ef8b8e628d1d0b97954ad77c05ac98adf869463b7e8ad3",
+      "log_hash": "02035ca6879cd7b9a284e81d81fa63890a7a68a030bc44805fb8fcde7c8ea138"
+    },
+    "sporadic_partitioned_edf_2core": {
+      "task_set_hash": "1c1bdc0f91e47dfb7712a1966d392c0c655ce66971d8c0af21a37e67dbf95685",
+      "trace_hash": "4fdc0ade6fa254dc09ef8b8e628d1d0b97954ad77c05ac98adf869463b7e8ad3",
+      "log_hash": "c39d012817e2da6b7bf4247211a5a6efea731a36f565aa4e738046b04c68b784"
     }
   }
 }

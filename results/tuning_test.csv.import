@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cuy5qvom15m3k"
+
+[deps]
+
+files=["res://results/tuning_test.cores.translation", "res://results/tuning_test.u.translation", "res://results/tuning_test.u.translation", "res://results/tuning_test.task.translation", "res://results/tuning_test.edf.translation", "res://results/tuning_test.edf.translation", "res://results/tuning_test.llf.translation", "res://results/tuning_test.llf.translation", "res://results/tuning_test.tuned.translation", "res://results/tuning_test.tuned.translation"]
+
+source_file="res://results/tuning_test.csv"
+dest_files=["res://results/tuning_test.cores.translation", "res://results/tuning_test.u.translation", "res://results/tuning_test.u.translation", "res://results/tuning_test.task.translation", "res://results/tuning_test.edf.translation", "res://results/tuning_test.edf.translation", "res://results/tuning_test.llf.translation", "res://results/tuning_test.llf.translation", "res://results/tuning_test.tuned.translation", "res://results/tuning_test.tuned.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

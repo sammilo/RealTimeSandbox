@@ -18,6 +18,19 @@ const SUITES := [
 	"res://tests/test_metrics.gd",
 	"res://tests/test_baselines.gd",
 	"res://tests/test_event_log.gd",
+	"res://tests/test_partitioned.gd",
+	"res://tests/test_global_engine.gd",
+	"res://tests/test_multicore_checks.gd",
+	"res://tests/test_analysis.gd",
+	"res://tests/test_run_service.gd",
+	"res://tests/test_task_set_form.gd",
+	"res://tests/test_setup_screen.gd",
+	"res://tests/test_results_screen.gd",
+	"res://tests/test_gantt_view.gd",
+	"res://tests/test_event_log_view.gd",
+	"res://tests/test_tuned_scheduler.gd",
+	"res://tests/test_task_set_generator.gd",
+	"res://tests/test_weight_tuner.gd",
 ]
 
 func _initialize() -> void:

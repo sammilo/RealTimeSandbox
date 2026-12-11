@@ -21,6 +21,10 @@ var in_ready: bool = false # currently in the ready set R
 var aborted: bool = false # removed at its deadline under miss_policy "abort"
 var finish: int = -1 # f, set on completion (-1 while unfinished)
 
+# Multi-core bookkeeping (global engine only; single-core engines leave these at -1).
+var core: int = -1 # core it ran on in the previous tick, if still running there; -1 otherwise
+var last_core: int = -1 # core it last ran on (-1 = never ran); used for migrations
+
 func _init(p_task_id: int, p_job_index: int, p_release: int, p_deadline: int,
 		p_wcet: int, p_period: int, p_trace_pos: int) -> void:
 	task_id = p_task_id

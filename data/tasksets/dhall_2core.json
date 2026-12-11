@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "dhall_2core",
+  "seed": 1,
+  "config": {
+	"horizon": "auto",
+	"miss_policy": "continue",
+	"sticky_ties": true,
+	"cores": 2
+  },
+  "tasks": [
+	{ "id": 1, "name": "light_a", "type": "periodic", "C": 2, "T": 10 },
+	{ "id": 2, "name": "light_b", "type": "periodic", "C": 2, "T": 10 },
+	{ "id": 3, "name": "heavy", "type": "periodic", "C": 10, "T": 11 }
+  ]
+}

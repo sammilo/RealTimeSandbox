@@ -1,0 +1,52 @@
+{
+  "note": "Written by tools/train_tuned.gd. Weights order: deadline, laxity, period, remaining.",
+  "formula": "1*(d-t) + 0*laxity + 0*T + -1*rem",
+  "objective": "fewest deadline misses, then least total tardiness, on the training sets (global scheduling)",
+  "search": {
+    "method": "steepest-ascent hill climbing with restarts",
+    "restarts": 4,
+    "max_steps": 30,
+    "vectors_simulated": 266
+  },
+  "sets": {
+    "cores": [
+      2,
+      4
+    ],
+    "u_over_m_permille": [
+      800,
+      850,
+      900,
+      950
+    ],
+    "train_per_point": 4,
+    "test_per_point": 10,
+    "seed": 2026,
+    "test_seed": 2027,
+    "train_sets": 32,
+    "test_sets": 80
+  },
+  "summary": {
+    "train_EDF": "55 misses, tardiness 229, 20/32 sets miss-free",
+    "train_LLF": "2 misses, tardiness 1, 31/32 sets miss-free",
+    "train_Tuned": "2 misses, tardiness 1, 31/32 sets miss-free",
+    "test_EDF": "205 misses, tardiness 1139, 47/80 sets miss-free",
+    "test_LLF": "10 misses, tardiness 5, 78/80 sets miss-free",
+    "test_Tuned": "10 misses, tardiness 5, 78/80 sets miss-free"
+  },
+  "spec_version": "1.0",
+  "godot_version": "4.7.2-stable (steam)",
+  "generated_utc": "2026-12-11T04:51:46",
+  "weights": [
+    1,
+    0,
+    0,
+    -1
+  ],
+  "features": [
+    "deadline",
+    "laxity",
+    "period",
+    "remaining"
+  ]
+}

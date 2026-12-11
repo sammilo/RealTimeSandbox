@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dk1dehkdxkc3t"
+
+[deps]
+
+files=["res://results/overhead.u.translation", "res://results/overhead.scheduler.translation", "res://results/overhead.kappa.translation", "res://results/overhead.fits.translation", "res://results/overhead.sets.translation", "res://results/overhead.ratio.translation", "res://results/overhead.mean.translation"]
+
+source_file="res://results/overhead.csv"
+dest_files=["res://results/overhead.u.translation", "res://results/overhead.scheduler.translation", "res://results/overhead.kappa.translation", "res://results/overhead.fits.translation", "res://results/overhead.sets.translation", "res://results/overhead.ratio.translation", "res://results/overhead.mean.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
